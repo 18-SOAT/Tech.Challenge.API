@@ -64,6 +64,7 @@ type RouteRequest = { path: string; body?: unknown };
 // deixa os casos independentes (DELETE não apaga o que outro caso usa).
 const routeRequests: Record<string, (w: World) => Promise<RouteRequest>> = {
   'GET /health': async () => ({ path: '/health' }),
+  'GET /health/live': async () => ({ path: '/health/live' }),
   'GET /openapi': async () => ({ path: '/openapi' }),
 
   'POST /auth/register': async () => ({

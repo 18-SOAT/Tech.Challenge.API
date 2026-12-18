@@ -48,6 +48,7 @@ Para as células de sucesso, o teste prepara o recurso no estado em que a rota t
 | Rota | Anônimo | CUSTOMER | CUSTOMER dono | MECHANIC | MECHANIC responsável | ADMIN |
 |---|---|---|---|---|---|---|
 | `GET /health` | 200 | — | — | — | — | — |
+| `GET /health/live` | 200 | — | — | — | — | — |
 | `GET /openapi` | 200 | — | — | — | — | — |
 | `POST /auth/register` | 201 | — | — | — | — | — |
 | `POST /auth/login` | 200 | — | — | — | — | — |
