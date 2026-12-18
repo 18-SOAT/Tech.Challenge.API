@@ -35,6 +35,9 @@ export class PrismaOrderOpeningRepository implements OrderOpeningRepository {
       await tx.serviceItem.createMany({
         data: ServiceOrderMapper.toServiceItems(serviceOrder),
       });
+      await tx.productItem.createMany({
+        data: ServiceOrderMapper.toProductItems(serviceOrder),
+      });
       await tx.serviceOrderStatusHistory.createMany({
         data: ServiceOrderMapper.toHistory(serviceOrder),
       });

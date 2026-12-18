@@ -199,6 +199,49 @@ describe('service-order (docs/testing/black-box.md)', () => {
     ]);
   });
 
+  it('SO-01b: abertura recebe peças, não só serviços (F2-03)', async () => {
+    const customer = await registerCustomer(suite.api);
+    const vehicle = await createVehicle(
+      suite.api,
+      suite.admin.token,
+      customer.customerId,
+    );
+    const service = (
+      await call('POST', '/services', {
+        name: 'Troca de óleo',
+        price: 100,
+        estimatedDurationMinutes: 30,
+      })
+    ).body.data;
+    const product = await createProduct(suite.api, suite.admin.token, {
+      stock: 10,
+    });
+
+    // A abertura aceita services E products na mesma transação.
+    const opened = await call('POST', '/orders', {
+      document: customer.document,
+      plate: vehicle.plate,
+      services: [{ serviceId: service.id, quantity: 1 }],
+      products: [{ productId: product.id, quantity: 2 }],
+    });
+
+    expect(opened.status).toBe(201);
+    const so = opened.body.data.serviceOrder;
+    expect(so.status).toBe('IN_DIAGNOSIS');
+    expect(so.services).toHaveLength(1);
+    expect(so.products).toEqual([
+      expect.objectContaining({ productId: product.id, quantity: 2 }),
+    ]);
+    // 100 (serviço) + 2 × 50 (peça do catálogo) = 200.
+    expect(so.total).toBe(200);
+
+    // E o detalhe persistido reflete a mesma peça.
+    const detail = await serviceOrder(so.id);
+    expect(detail.products).toEqual([
+      expect.objectContaining({ productId: product.id, quantity: 2 }),
+    ]);
+  });
+
   describe('regras', () => {
     it('SO-02: cliente ou veículo inexistente', async () => {
       const customer = await newCustomer();

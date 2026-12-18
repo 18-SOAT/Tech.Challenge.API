@@ -35,6 +35,7 @@ describe('CompleteDiagnosisUseCase', () => {
       world.customers,
       world.vehicles,
       world.services,
+      world.products,
       world.orders,
       world.orderOpening,
     ).execute({

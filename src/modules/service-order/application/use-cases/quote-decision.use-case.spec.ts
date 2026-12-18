@@ -51,6 +51,7 @@ describe('Decisão do orçamento', () => {
       world.customers,
       world.vehicles,
       world.services,
+      world.products,
       world.orders,
       world.orderOpening,
     ).execute({

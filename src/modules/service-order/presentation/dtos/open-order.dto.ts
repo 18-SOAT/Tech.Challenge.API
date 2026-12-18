@@ -44,6 +44,25 @@ export const OpenOrderRequestSchema = t.Object(
         },
       ),
     ),
+    products: t.Optional(
+      t.Array(
+        t.Object(
+          {
+            productId: t.String({
+              format: 'uuid',
+              error: 'Id de peça/insumo inválido.',
+            }),
+            quantity: ServiceOrderFields.quantity,
+          },
+          { additionalProperties: false },
+        ),
+        {
+          maxItems: 50,
+          description:
+            'Peças/insumos já identificados na chegada; o mecânico completa no diagnóstico',
+        },
+      ),
+    ),
   },
   { additionalProperties: false },
 );
