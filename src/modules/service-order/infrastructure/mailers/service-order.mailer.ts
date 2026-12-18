@@ -13,7 +13,10 @@ const format = (money: Money) => brl.format(money.value);
 
 // E-mails da OS (padrão catalog: um método por tipo de e-mail).
 export class ServiceOrderEmailMailer implements ServiceOrderMailer {
-  constructor(private readonly emailSender: EmailSender) {}
+  constructor(
+    private readonly emailSender: EmailSender,
+    private readonly appUrl: string,
+  ) {}
 
   async sendQuote(params: {
     to: string;
@@ -22,6 +25,8 @@ export class ServiceOrderEmailMailer implements ServiceOrderMailer {
     serviceOrderId: string;
     lines: QuoteLine[];
     total: Money;
+    approveToken: string;
+    rejectToken: string;
   }): Promise<void> {
     const greeting = params.customerName
       ? `Olá, ${params.customerName}!`
@@ -41,9 +46,28 @@ export class ServiceOrderEmailMailer implements ServiceOrderMailer {
         '',
         `Total: ${format(params.total)}`,
         '',
-        `Para aprovar ou rejeitar, acesse o acompanhamento das suas ordens com a OS ${params.serviceOrderId}.`,
+        'Para responder, use um dos links abaixo:',
+        '',
+        ...this.decisionLines(params.approveToken, params.rejectToken),
+        '',
         'Os valores ficam congelados até a sua resposta.',
       ].join('\n'),
     });
+  }
+
+  // Não há front-end: o link aponta pra API e o token vai visível, para ser usado em
+  // POST /quote-decisions (ex: pelo Scalar em /openapi). Mesmo padrão do AuthMailer.
+  private decisionLines(approveToken: string, rejectToken: string): string[] {
+    const link = (token: string) => {
+      const url = new URL('/quote-decisions', this.appUrl);
+      url.searchParams.set('token', token);
+      return url.toString();
+    };
+    return [
+      `Aprovar: ${link(approveToken)}`,
+      `Recusar: ${link(rejectToken)}`,
+      '',
+      'Os links valem por pouco tempo e só uma vez (POST /quote-decisions com o token do link).',
+    ];
   }
 }

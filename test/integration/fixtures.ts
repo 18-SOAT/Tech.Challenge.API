@@ -12,6 +12,7 @@ import { PrismaOrderOpeningRepository } from '../../src/modules/service-order/in
 import { PrismaServiceOrderRepository } from '../../src/modules/service-order/infrastructure/persistence/prisma-service-order.repository.js';
 import { PrismaVehicleRepository } from '../../src/modules/vehicle/infrastructure/persistence/prisma-vehicle.repository.js';
 import type { PrismaClient } from '../../src/shared/infrastructure/prisma/client.js';
+import { FakeQuoteDecisionTokenService } from '../fakes/fake-quote-decision-token-service.js';
 import { FakeServiceOrderMailer } from '../fakes/fake-service-order.mailer.js';
 
 // Cenário comum dos testes de integração: oficina com ADMIN, MECHANIC, cliente,
@@ -140,6 +141,7 @@ export async function openQuote(
     services,
     products,
     new FakeServiceOrderMailer(),
+    new FakeQuoteDecisionTokenService(),
   ).execute({ serviceOrderId: serviceOrder.idValue, actor: MECHANIC });
   return { orderId: order.idValue, serviceOrderId: serviceOrder.idValue };
 }

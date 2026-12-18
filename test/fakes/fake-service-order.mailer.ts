@@ -11,6 +11,8 @@ export interface SentQuote {
   serviceOrderId: string;
   lines: QuoteLine[];
   total: Money;
+  approveToken: string;
+  rejectToken: string;
 }
 
 // Guarda os orçamentos "enviados" para o teste conferir destinatário e valores.

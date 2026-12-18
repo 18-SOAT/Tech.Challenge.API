@@ -1,4 +1,5 @@
 import type { UseCase } from '../../../../shared/application/use-case.interface.js';
+import type { QuoteDecisionTokenService } from '../../../../shared/infrastructure/jwt/quote-decision-token.port.js';
 import type { CustomerRepository } from '../../../customer/domain/repositories/customer.repository.js';
 import type { ProductRepository } from '../../../inventory/domain/repositories/product.repository.js';
 import type { ServiceRepository } from '../../../inventory/domain/repositories/service.repository.js';
@@ -29,6 +30,7 @@ export class CompleteDiagnosisUseCase
     private readonly serviceRepository: ServiceRepository,
     private readonly productRepository: ProductRepository,
     private readonly mailer: ServiceOrderMailer,
+    private readonly quoteDecisionTokens: QuoteDecisionTokenService,
   ) {}
 
   async execute(input: CompleteDiagnosisInput): Promise<ServiceOrder> {
@@ -65,6 +67,19 @@ export class CompleteDiagnosisUseCase
       this.productRepository,
     );
 
+    // Um token por decisão: o link de aprovar e o de recusar carregam a decisão
+    // embutida. Uso único é por estado (ver DecideQuoteByLinkUseCase).
+    const [approveToken, rejectToken] = await Promise.all([
+      this.quoteDecisionTokens.sign({
+        serviceOrderId: serviceOrder.idValue,
+        decision: 'approve',
+      }),
+      this.quoteDecisionTokens.sign({
+        serviceOrderId: serviceOrder.idValue,
+        decision: 'reject',
+      }),
+    ]);
+
     await this.mailer.sendQuote({
       to: customer.emailValue,
       customerName: customer.nameValue,
@@ -72,6 +87,8 @@ export class CompleteDiagnosisUseCase
       serviceOrderId: serviceOrder.idValue,
       lines,
       total: serviceOrder.total,
+      approveToken,
+      rejectToken,
     });
   }
 }

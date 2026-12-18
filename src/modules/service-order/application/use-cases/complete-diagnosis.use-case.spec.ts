@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
+import { FakeQuoteDecisionTokenService } from '../../../../../test/fakes/fake-quote-decision-token-service.js';
 import {
   CUSTOMER_DOCUMENT,
   MECHANIC_ACTOR,
@@ -30,6 +31,7 @@ describe('CompleteDiagnosisUseCase', () => {
       world.services,
       world.products,
       world.mailer,
+      new FakeQuoteDecisionTokenService(),
     );
     ({ serviceOrder } = await new OpenOrderUseCase(
       world.customers,
@@ -69,6 +71,10 @@ describe('CompleteDiagnosisUseCase', () => {
     ]);
     expect(quote?.lines[1]?.subtotal.value).toBe(71);
     expect(quote?.total.value).toBe(160.9);
+    // O e-mail leva os dois links de decisão, com tokens distintos (approve ≠ reject).
+    expect(quote?.approveToken).toBeString();
+    expect(quote?.rejectToken).toBeString();
+    expect(quote?.approveToken).not.toBe(quote?.rejectToken);
   });
 
   it('item que sumiu do catálogo ainda sai no e-mail, com nome genérico', async () => {
