@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'bun:test';
+import { beforeEach, describe, expect, it, spyOn } from 'bun:test';
 import { FakeQuoteDecisionTokenService } from '../../../../../test/fakes/fake-quote-decision-token-service.js';
 import {
   CUSTOMER_DOCUMENT,
@@ -94,15 +94,25 @@ describe('CompleteDiagnosisUseCase', () => {
   });
 
   it('falha no e-mail não desfaz o orçamento', async () => {
-    world.mailer.failNext = true;
-    const updated = await useCase.execute({
-      serviceOrderId: serviceOrder.idValue,
-      actor: MECHANIC_ACTOR,
-    });
-    await flush();
+    const errorSpy = spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      world.mailer.failNext = true;
+      const updated = await useCase.execute({
+        serviceOrderId: serviceOrder.idValue,
+        actor: MECHANIC_ACTOR,
+      });
+      await flush();
 
-    expect(updated.statusValue).toBe(ServiceOrderStatus.AWAITING_APPROVAL);
-    expect(world.mailer.sent).toHaveLength(0);
+      expect(updated.statusValue).toBe(ServiceOrderStatus.AWAITING_APPROVAL);
+      expect(world.mailer.sent).toHaveLength(0);
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        '[CompleteDiagnosis] falha ao enviar orçamento',
+        expect.any(Error),
+      );
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 
   it('sem Ordem ou cliente, não há para quem enviar', async () => {
