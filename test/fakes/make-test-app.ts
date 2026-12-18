@@ -198,6 +198,7 @@ export function makeTestApp(
         customers,
         vehicles,
         services,
+        products,
         orders,
         new InMemoryOrderOpeningRepository(orders, serviceOrders),
       ),

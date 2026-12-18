@@ -80,6 +80,7 @@ export function makeServiceOrderContainer(shared: SharedContainer) {
       customers,
       vehicles,
       services,
+      products,
       orders,
       orderOpening,
     ),

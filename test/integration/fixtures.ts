@@ -111,6 +111,7 @@ export async function openQuote(
     customers,
     new PrismaVehicleRepository(prisma),
     services,
+    products,
     orders,
     new PrismaOrderOpeningRepository(prisma),
   ).execute({

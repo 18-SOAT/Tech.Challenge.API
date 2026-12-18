@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import { makeCustomer } from '../../../../../test/fakes/auth-fixtures.js';
 import {
   CUSTOMER_DOCUMENT,
+  makeProduct,
   makeService,
   makeServiceOrderWorld,
   makeVehicle,
@@ -9,6 +10,7 @@ import {
 } from '../../../../../test/fakes/service-order-fixtures.js';
 import { Customer } from '../../../customer/domain/entities/customer.entity.js';
 import { CustomerErrorCode } from '../../../customer/domain/errors/customer.error.js';
+import { ProductErrorCode } from '../../../inventory/domain/errors/product.error.js';
 import { ServiceErrorCode } from '../../../inventory/domain/errors/service.error.js';
 import { VehicleErrorCode } from '../../../vehicle/domain/errors/vehicle.error.js';
 import { OrderStatus } from '../../domain/enums/order-status.enum.js';
@@ -27,6 +29,7 @@ describe('OpenOrderUseCase', () => {
       world.customers,
       world.vehicles,
       world.services,
+      world.products,
       world.orders,
       world.orderOpening,
     );
@@ -66,6 +69,36 @@ describe('OpenOrderUseCase', () => {
   it('sem serviços: OS vazia, o mecânico inclui no diagnóstico', async () => {
     const { serviceOrder } = await open();
     expect(serviceOrder.servicesValue).toHaveLength(0);
+  });
+
+  it('abre a OS com as peças pedidas, somando no total', async () => {
+    const { serviceOrder } = await open({
+      products: [{ productId: 'product-1', quantity: 2 }],
+    });
+    expect(serviceOrder.productsValue).toHaveLength(1);
+    // product-1 custa 35,5 no catálogo; 35,5 × 2 = 71.
+    expect(serviceOrder.total.value).toBe(71);
+  });
+
+  it('peça inexistente: 404 e nada é gravado', async () => {
+    await expect(
+      open({ products: [{ productId: 'missing', quantity: 1 }] }),
+    ).rejects.toThrow(
+      expect.objectContaining({ code: ProductErrorCode.NOT_FOUND }),
+    );
+    expect(world.orders.items).toHaveLength(0);
+  });
+
+  it('peça inativa: item inativo e nada é gravado', async () => {
+    world.products.items.push(makeProduct('product-2', 50, false));
+    await expect(
+      open({ products: [{ productId: 'product-2', quantity: 1 }] }),
+    ).rejects.toThrow(
+      expect.objectContaining({
+        code: ServiceOrderErrorCode.INACTIVE_CATALOG_ITEM,
+      }),
+    );
+    expect(world.orders.items).toHaveLength(0);
   });
 
   it('documento ou placa inválidos falham antes de consultar', async () => {

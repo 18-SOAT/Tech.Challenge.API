@@ -2,7 +2,9 @@ import type { UseCase } from '../../../../shared/application/use-case.interface.
 import { CustomerError } from '../../../customer/domain/errors/customer.error.js';
 import type { CustomerRepository } from '../../../customer/domain/repositories/customer.repository.js';
 import { Document } from '../../../customer/domain/value-objects/document.vo.js';
+import { ProductError } from '../../../inventory/domain/errors/product.error.js';
 import { ServiceError } from '../../../inventory/domain/errors/service.error.js';
+import type { ProductRepository } from '../../../inventory/domain/repositories/product.repository.js';
 import type { ServiceRepository } from '../../../inventory/domain/repositories/service.repository.js';
 import { VehicleError } from '../../../vehicle/domain/errors/vehicle.error.js';
 import type { VehicleRepository } from '../../../vehicle/domain/repositories/vehicle.repository.js';
@@ -20,6 +22,8 @@ export interface OpenOrderInput {
   description?: string | null;
   // Serviços que o cliente pediu no balcão; o mecânico completa no diagnóstico.
   services?: { serviceId: string; quantity: number }[];
+  // Peças/insumos já identificados na chegada; o mecânico completa no diagnóstico.
+  products?: { productId: string; quantity: number }[];
   openedById: string;
 }
 
@@ -38,6 +42,7 @@ export class OpenOrderUseCase
     private readonly customerRepository: CustomerRepository,
     private readonly vehicleRepository: VehicleRepository,
     private readonly serviceRepository: ServiceRepository,
+    private readonly productRepository: ProductRepository,
     private readonly orderRepository: OrderRepository,
     private readonly orderOpening: OrderOpeningRepository,
   ) {}
@@ -76,6 +81,13 @@ export class OpenOrderUseCase
       );
       if (!service) throw ServiceError.notFound();
       serviceOrder.addService(service, requested.quantity);
+    }
+    for (const requested of input.products ?? []) {
+      const product = await this.productRepository.findById(
+        requested.productId,
+      );
+      if (!product) throw ProductError.notFound();
+      serviceOrder.addProduct(product, requested.quantity);
     }
 
     const saved = await this.orderOpening.open(order, serviceOrder);
