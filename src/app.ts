@@ -16,6 +16,7 @@ import {
 import {
   meRoutes,
   orderRoutes,
+  quoteDecisionRoutes,
   serviceOrderRoutes,
 } from './modules/service-order/presentation/index.js';
 import type { ServiceOrderUseCases } from './modules/service-order/service-order.container.js';
@@ -146,6 +147,7 @@ export function createApp(deps: AppDeps) {
     .use(productRoutes(deps.inventory, auth))
     .use(orderRoutes(deps.serviceOrders, auth))
     .use(serviceOrderRoutes(deps.serviceOrders, auth))
+    .use(quoteDecisionRoutes(deps.serviceOrders))
     .use(meRoutes(deps.serviceOrders, auth));
 }
 

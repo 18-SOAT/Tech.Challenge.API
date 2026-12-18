@@ -4,6 +4,7 @@ import { EmployeeRole } from '../../employee/domain/enums/employee-role.enum.js'
 import type { ServiceOrderUseCases } from '../service-order.container.js';
 import { assignMechanicHandler } from './controllers/assign/assign-mechanic.handler.js';
 import { approveQuoteHandler } from './controllers/decision/approve-quote.handler.js';
+import { decideQuoteByLinkHandler } from './controllers/decision/decide-quote-by-link.handler.js';
 import { rejectQuoteHandler } from './controllers/decision/reject-quote.handler.js';
 import { deliverOrderHandler } from './controllers/deliver/deliver-order.handler.js';
 import { completeDiagnosisHandler } from './controllers/diagnosis/complete-diagnosis.handler.js';
@@ -85,6 +86,14 @@ export const serviceOrderRoutes = (
         .use(approveQuoteHandler(useCases.approveQuote, auth))
         .use(rejectQuoteHandler(useCases.rejectQuote, auth)),
     );
+
+// Decisão do orçamento pelo link do e-mail: rota PÚBLICA, sem Bearer. A autorização é
+// o token assinado (enviado ao dono da Ordem) — por isso fica fora de qualquer guard
+// de auth, como o /auth/set-password.
+export const quoteDecisionRoutes = (useCases: ServiceOrderUseCases) =>
+  new Elysia({ prefix: '/quote-decisions', tags: ['Service Orders'] }).use(
+    decideQuoteByLinkHandler(useCases.decideQuoteByLink),
+  );
 
 // Área do cliente: o escopo é o cliente do token (toCustomerId barra funcionário).
 export const meRoutes = (useCases: ServiceOrderUseCases, auth: AuthPlugin) =>

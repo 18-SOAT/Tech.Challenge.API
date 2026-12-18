@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
+import { JoseQuoteDecisionTokenService } from '../../src/shared/infrastructure/jwt/jose-quote-decision-token.service.js';
 import type { PrismaClient } from '../../src/shared/infrastructure/prisma/client.js';
 import {
   type Customer,
@@ -9,7 +10,12 @@ import {
   SEED_ADMIN,
   SEED_MECHANIC,
 } from './support/actors.js';
-import { type Api, request, startApi } from './support/api.js';
+import {
+  type Api,
+  BLACK_BOX_JWT_SECRET,
+  request,
+  startApi,
+} from './support/api.js';
 import {
   type MatrixCase,
   type Profile,
@@ -350,6 +356,21 @@ const routeRequests: Record<string, (w: World) => Promise<RouteRequest>> = {
       assignee.employeeId,
     );
     return { path: `/service-orders/${serviceOrderId}/reject` };
+  },
+  'POST /quote-decisions': async ({ api, admin, owner, assignee }) => {
+    // Rota pública: a autorização é o token assinado, por isso só a coluna Anônimo é
+    // preenchida (200). Assina com o mesmo segredo da API black-box.
+    const { serviceOrderId } = await orderAwaitingApproval(
+      api,
+      admin.token,
+      owner,
+      assignee.employeeId,
+    );
+    const token = await new JoseQuoteDecisionTokenService({
+      secret: BLACK_BOX_JWT_SECRET,
+      expiresIn: '15m',
+    }).sign({ serviceOrderId, decision: 'approve' });
+    return { path: '/quote-decisions', body: { token } };
   },
 
   'GET /me/orders': async () => ({ path: '/me/orders' }),
