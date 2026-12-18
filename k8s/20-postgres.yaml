@@ -1,0 +1,71 @@
+# ⚠️ DEV/LOCAL ONLY — Postgres dentro do cluster só para testar no kind/minikube.
+# Em produção o banco é gerenciado (RDS), provisionado pelo Terraform no #69, e este
+# arquivo NÃO é aplicado. Por isso é um Deployment simples (1 réplica), não um
+# StatefulSet com HA.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: tech-challenge
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: tech-challenge
+  labels:
+    app: postgres
+spec:
+  replicas: 1
+  # O volume é ReadWriteOnce: Recreate evita duas réplicas disputando o mesmo disco
+  # num rollout.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          env:
+            - { name: POSTGRES_USER, value: "postgres" }
+            - { name: POSTGRES_PASSWORD, value: "postgres" }
+            - { name: POSTGRES_DB, value: "mechanic_system" }
+            # Subdiretório: montar o PVC direto em .../data esbarra no lost+found.
+            - { name: PGDATA, value: "/var/lib/postgresql/data/pgdata" }
+          ports:
+            - containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres", "-d", "mechanic_system"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: postgres-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: tech-challenge
+spec:
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432

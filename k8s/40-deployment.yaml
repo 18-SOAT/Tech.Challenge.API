@@ -1,0 +1,61 @@
+# Deployment da API. As três probes usam a distinção do Kubernetes:
+# - startupProbe  → /health/live : dá tempo de boot antes de liveness/readiness valerem.
+# - livenessProbe → /health/live : só o processo; NÃO checa o banco (um soluço no banco
+#   não deve reiniciar todos os pods).
+# - readinessProbe → /health     : checa o banco; 503 tira o pod do balanceamento sem
+#   matá-lo.
+# requests/limits são obrigatórios pro HPA (50-hpa.yaml) calcular utilização.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: tech-challenge
+  labels:
+    app: api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      # Janela do graceful shutdown (#67): no SIGTERM a API drena as requisições em voo
+      # e fecha o Prisma antes de sair; 30s é folga suficiente.
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: api
+          image: tech-challenge-api:local
+          imagePullPolicy: IfNotPresent # imagem carregada no kind, sem registry
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: api-config
+            - secretRef:
+                name: api-secret
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: 3000
+            periodSeconds: 3
+            failureThreshold: 20 # até ~60s pra subir
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 3000
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
