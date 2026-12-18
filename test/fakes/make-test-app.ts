@@ -221,6 +221,7 @@ export function makeTestApp(
         services,
         products,
         quoteMailer,
+        quoteDecisions,
       ),
       findServiceOrderById: new FindServiceOrderByIdUseCase(serviceOrders),
       approveQuote: new ApproveQuoteUseCase(

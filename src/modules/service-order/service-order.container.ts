@@ -74,6 +74,7 @@ export function makeServiceOrderContainer(shared: SharedContainer) {
     new PrismaServiceOrderApprovalRepository(shared.prisma);
   const mailer: ServiceOrderMailer = new ServiceOrderEmailMailer(
     shared.emailSender,
+    shared.appUrl,
   );
 
   // Extraídos para consts porque o DecideQuoteByLinkUseCase os reaproveita: a decisão
@@ -111,6 +112,7 @@ export function makeServiceOrderContainer(shared: SharedContainer) {
       services,
       products,
       mailer,
+      shared.quoteDecisionTokenService,
     ),
     findServiceOrderById: new FindServiceOrderByIdUseCase(serviceOrders),
     approveQuote,

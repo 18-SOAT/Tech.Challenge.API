@@ -280,6 +280,37 @@ describe('service-order (docs/testing/black-box.md)', () => {
       const res = await decide('nao-e-um-token-valido');
       expect(res.status).toBe(400);
     });
+
+    it('SO-01e: o e-mail do orçamento traz os links; aprovar pelo link do e-mail (F2-05)', async () => {
+      const customer = await registerCustomer(suite.api);
+      const awaiting = await orderAwaitingApproval(
+        suite.api,
+        suite.admin.token,
+        customer,
+        mechanicId(),
+      );
+      const orderNumber = (await order(awaiting.orderId)).number;
+
+      const quote = await waitForEmail(customer.email, {
+        subject: `Orçamento da ordem nº ${orderNumber}`,
+      });
+
+      // O e-mail traz os dois links de decisão, apontando pra API.
+      expect(quote.text).toContain('/quote-decisions?token=');
+      const approveLine = quote.text
+        .split('\n')
+        .find((line) => line.startsWith('Aprovar: '));
+      expect(approveLine).toBeDefined();
+      const token = new URL(
+        (approveLine as string).replace('Aprovar: ', '').trim(),
+      ).searchParams.get('token');
+      expect(token).toBeString();
+
+      // Clicar o link do e-mail (token assinado) aprova a OS, sem Bearer.
+      const approved = await decide(token as string);
+      expect(approved.status).toBe(200);
+      expect(approved.body.data.status).toBe('IN_EXECUTION');
+    });
   });
 
   describe('regras', () => {

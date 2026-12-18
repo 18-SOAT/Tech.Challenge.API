@@ -10,7 +10,8 @@ export interface QuoteLine {
 // E-mails da OS, um método por tipo (padrão catalog). O use case só conhece este
 // contrato; texto e SMTP ficam no adapter (infrastructure/mailers).
 export interface ServiceOrderMailer {
-  // "Orçamento enviado para aprovação".
+  // "Orçamento enviado para aprovação". Os tokens assinados (um por decisão) viram os
+  // links de aprovar/recusar do e-mail; quem cunha é o use case, quem formata é o adapter.
   sendQuote(params: {
     to: string;
     customerName: string | null;
@@ -18,5 +19,7 @@ export interface ServiceOrderMailer {
     serviceOrderId: string;
     lines: QuoteLine[];
     total: Money;
+    approveToken: string;
+    rejectToken: string;
   }): Promise<void>;
 }

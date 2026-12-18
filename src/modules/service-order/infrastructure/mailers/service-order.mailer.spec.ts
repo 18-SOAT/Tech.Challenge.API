@@ -16,7 +16,10 @@ class CapturingEmailSender implements EmailSender {
 describe('ServiceOrderEmailMailer', () => {
   const send = async (customerName: string | null) => {
     const sender = new CapturingEmailSender();
-    await new ServiceOrderEmailMailer(sender).sendQuote({
+    await new ServiceOrderEmailMailer(
+      sender,
+      'https://api.oficina.test',
+    ).sendQuote({
       to: 'joao@oficina.com',
       customerName,
       orderNumber: 42,
@@ -30,6 +33,8 @@ describe('ServiceOrderEmailMailer', () => {
         },
       ],
       total: Money.fromReais(71),
+      approveToken: 'approve-xyz',
+      rejectToken: 'reject-xyz',
     });
     return sender.sent[0];
   };
@@ -44,7 +49,13 @@ describe('ServiceOrderEmailMailer', () => {
       /Filtro de óleo: 2 × R\$\s35,50 = R\$\s71,00/,
     );
     expect(message?.body).toMatch(/Total: R\$\s71,00/);
-    expect(message?.body).toContain('so-1');
+    // Os links de decisão apontam pra API com o token de cada decisão.
+    expect(message?.body).toContain(
+      'Aprovar: https://api.oficina.test/quote-decisions?token=approve-xyz',
+    );
+    expect(message?.body).toContain(
+      'Recusar: https://api.oficina.test/quote-decisions?token=reject-xyz',
+    );
   });
 
   it('sem nome cadastrado usa saudação genérica', async () => {
