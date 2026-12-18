@@ -7,7 +7,9 @@ import type { DatabaseHealthCheck } from './infrastructure/health/database-healt
 import { PrismaDatabaseHealthCheck } from './infrastructure/health/prisma-database-health.js';
 import type { AccessLinkTokenService } from './infrastructure/jwt/access-link-token.port.js';
 import { JoseAccessLinkTokenService } from './infrastructure/jwt/jose-access-link-token.service.js';
+import { JoseQuoteDecisionTokenService } from './infrastructure/jwt/jose-quote-decision-token.service.js';
 import { JoseTokenService } from './infrastructure/jwt/jose-token.service.js';
+import type { QuoteDecisionTokenService } from './infrastructure/jwt/quote-decision-token.port.js';
 import type { TokenService } from './infrastructure/jwt/token-service.port.js';
 import { createPrismaClient } from './infrastructure/prisma/client.js';
 
@@ -20,6 +22,12 @@ export function makeSharedContainer(env: Env) {
   });
   const accessLinkTokenService: AccessLinkTokenService =
     new JoseAccessLinkTokenService({
+      secret: env.JWT_SECRET,
+      expiresIn: env.ACCESS_LINK_EXPIRES_IN,
+    });
+  // Reusa o prazo dos links de e-mail: a decisão do orçamento também é um link curto.
+  const quoteDecisionTokenService: QuoteDecisionTokenService =
+    new JoseQuoteDecisionTokenService({
       secret: env.JWT_SECRET,
       expiresIn: env.ACCESS_LINK_EXPIRES_IN,
     });
@@ -40,6 +48,7 @@ export function makeSharedContainer(env: Env) {
     prisma,
     tokenService,
     accessLinkTokenService,
+    quoteDecisionTokenService,
     passwordHasher,
     emailSender,
     databaseHealth,

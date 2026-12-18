@@ -14,13 +14,18 @@ export interface ApiResponse<T = any> {
   headers: Headers;
 }
 
+// Segredo da suíte black-box: exportado para que um teste possa assinar um token de
+// link (ex.: decisão de orçamento) com a mesma chave que a API usa para verificar.
+export const BLACK_BOX_JWT_SECRET =
+  'black-box-secret-com-mais-de-32-caracteres';
+
 // Sobe a mesma montagem do server.ts (containers reais) numa porta aleatória.
 // O ambiente é explícito — nada do `process.env` além das URLs de teste —, para o
 // `.env` de desenvolvimento nunca apontar o teste para o banco ou o SMTP errados.
 export function startApi(overrides: Record<string, string> = {}): Api {
   const env = readEnv({
     DATABASE_URL: TEST_DATABASE_URL,
-    JWT_SECRET: 'black-box-secret-com-mais-de-32-caracteres',
+    JWT_SECRET: BLACK_BOX_JWT_SECRET,
     SMTP_HOST: process.env.MAILPIT_SMTP_HOST ?? 'localhost',
     SMTP_PORT: process.env.MAILPIT_SMTP_PORT ?? '1025',
     RATE_LIMIT_MAX: '100000',

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'bun:test';
+import { JoseQuoteDecisionTokenService } from '../../src/shared/infrastructure/jwt/jose-quote-decision-token.service.js';
 import {
   type Customer,
   createEmployee,
   registerCustomer,
 } from './support/actors.js';
-import { request } from './support/api.js';
+import { BLACK_BOX_JWT_SECRET, request } from './support/api.js';
 import { expectError } from './support/assertions.js';
 import { uniqueCpf, uniquePlate } from './support/data.js';
 import {
@@ -240,6 +241,45 @@ describe('service-order (docs/testing/black-box.md)', () => {
     expect(detail.products).toEqual([
       expect.objectContaining({ productId: product.id, quantity: 2 }),
     ]);
+  });
+
+  describe('decisão por link de e-mail (F2-04)', () => {
+    // Assina com o MESMO segredo da API black-box: o token do link é verificado pela
+    // rota pública sem Bearer.
+    const quoteTokens = new JoseQuoteDecisionTokenService({
+      secret: BLACK_BOX_JWT_SECRET,
+      expiresIn: '15m',
+    });
+    const decide = (token: string) =>
+      request(suite.api, 'POST', '/quote-decisions', { body: { token } });
+
+    it('SO-01c: aprova pelo link sem Bearer; reusar o link cai em 409', async () => {
+      const customer = await newCustomer();
+      const awaiting = await orderAwaitingApproval(
+        suite.api,
+        suite.admin.token,
+        customer,
+        mechanicId(),
+      );
+      const token = await quoteTokens.sign({
+        serviceOrderId: awaiting.serviceOrderId,
+        decision: 'approve',
+      });
+
+      const approved = await decide(token);
+      expect(approved.status).toBe(200);
+      expect(approved.body.data.status).toBe('IN_EXECUTION');
+      expect((await order(awaiting.orderId)).status).toBe('IN_PROGRESS');
+
+      // Uso único: o mesmo link não decide duas vezes.
+      const again = await decide(token);
+      expect(again.status).toBe(409);
+    });
+
+    it('SO-01d: token inválido é 400', async () => {
+      const res = await decide('nao-e-um-token-valido');
+      expect(res.status).toBe(400);
+    });
   });
 
   describe('regras', () => {

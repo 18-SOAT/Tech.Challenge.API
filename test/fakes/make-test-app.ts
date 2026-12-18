@@ -34,6 +34,7 @@ import { ApproveQuoteUseCase } from '../../src/modules/service-order/application
 import { AssignMechanicUseCase } from '../../src/modules/service-order/application/use-cases/assign-mechanic.use-case.js';
 import { ChangeItemQuantityUseCase } from '../../src/modules/service-order/application/use-cases/change-item-quantity.use-case.js';
 import { CompleteDiagnosisUseCase } from '../../src/modules/service-order/application/use-cases/complete-diagnosis.use-case.js';
+import { DecideQuoteByLinkUseCase } from '../../src/modules/service-order/application/use-cases/decide-quote-by-link.use-case.js';
 import { DeliverOrderUseCase } from '../../src/modules/service-order/application/use-cases/deliver-order.use-case.js';
 import { FindMyOrderUseCase } from '../../src/modules/service-order/application/use-cases/find-my-order.use-case.js';
 import { FindOrderByIdUseCase } from '../../src/modules/service-order/application/use-cases/find-order-by-id.use-case.js';
@@ -58,6 +59,7 @@ import { FakeAccessLinkMailer } from './fake-access-link-mailer.js';
 import { FakeAccessLinkTokenService } from './fake-access-link-token-service.js';
 import { FakeDatabaseHealthCheck } from './fake-database-health.js';
 import { FakePasswordHasher } from './fake-password-hasher.js';
+import { FakeQuoteDecisionTokenService } from './fake-quote-decision-token-service.js';
 import { FakeServiceOrderMailer } from './fake-service-order.mailer.js';
 import { FakeTokenService } from './fake-token-service.js';
 import { InMemoryCustomerRepository } from './in-memory-customer.repository.js';
@@ -96,6 +98,7 @@ export function makeTestApp(
   const hasher = new FakePasswordHasher();
   const tokens = new FakeTokenService();
   const accessLinks = new FakeAccessLinkTokenService();
+  const quoteDecisions = new FakeQuoteDecisionTokenService();
   const mailer = new FakeAccessLinkMailer();
   const claims = new AuthClaimsResolver(customers, employees);
   const database = new FakeDatabaseHealthCheck();
@@ -227,6 +230,13 @@ export function makeTestApp(
         approval,
       ),
       rejectQuote: new RejectQuoteUseCase(serviceOrders, orders, approval),
+      decideQuoteByLink: new DecideQuoteByLinkUseCase(
+        quoteDecisions,
+        new ApproveQuoteUseCase(serviceOrders, orders, products, approval),
+        new RejectQuoteUseCase(serviceOrders, orders, approval),
+        serviceOrders,
+        orders,
+      ),
       finishServiceOrder: new FinishServiceOrderUseCase(serviceOrders),
       deliverOrder: new DeliverOrderUseCase(
         orders,
@@ -260,6 +270,7 @@ export function makeTestApp(
     stockMovements,
     tokens,
     accessLinks,
+    quoteDecisions,
     mailer,
     database,
     orders,

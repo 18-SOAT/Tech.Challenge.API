@@ -15,6 +15,7 @@ import { ApproveQuoteUseCase } from './application/use-cases/approve-quote.use-c
 import { AssignMechanicUseCase } from './application/use-cases/assign-mechanic.use-case.js';
 import { ChangeItemQuantityUseCase } from './application/use-cases/change-item-quantity.use-case.js';
 import { CompleteDiagnosisUseCase } from './application/use-cases/complete-diagnosis.use-case.js';
+import { DecideQuoteByLinkUseCase } from './application/use-cases/decide-quote-by-link.use-case.js';
 import { DeliverOrderUseCase } from './application/use-cases/deliver-order.use-case.js';
 import { FindMyOrderUseCase } from './application/use-cases/find-my-order.use-case.js';
 import { FindOrderByIdUseCase } from './application/use-cases/find-order-by-id.use-case.js';
@@ -75,6 +76,16 @@ export function makeServiceOrderContainer(shared: SharedContainer) {
     shared.emailSender,
   );
 
+  // Extraídos para consts porque o DecideQuoteByLinkUseCase os reaproveita: a decisão
+  // por link não duplica a regra, só traduz token → aprovar/recusar.
+  const approveQuote = new ApproveQuoteUseCase(
+    serviceOrders,
+    orders,
+    products,
+    approval,
+  );
+  const rejectQuote = new RejectQuoteUseCase(serviceOrders, orders, approval);
+
   return {
     openOrder: new OpenOrderUseCase(
       customers,
@@ -102,13 +113,15 @@ export function makeServiceOrderContainer(shared: SharedContainer) {
       mailer,
     ),
     findServiceOrderById: new FindServiceOrderByIdUseCase(serviceOrders),
-    approveQuote: new ApproveQuoteUseCase(
+    approveQuote,
+    rejectQuote,
+    decideQuoteByLink: new DecideQuoteByLinkUseCase(
+      shared.quoteDecisionTokenService,
+      approveQuote,
+      rejectQuote,
       serviceOrders,
       orders,
-      products,
-      approval,
     ),
-    rejectQuote: new RejectQuoteUseCase(serviceOrders, orders, approval),
     finishServiceOrder: new FinishServiceOrderUseCase(serviceOrders),
     deliverOrder: new DeliverOrderUseCase(orders, serviceOrders, delivery),
     listMyOrders: new ListMyOrdersUseCase(orders, serviceOrders, vehicles),

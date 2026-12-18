@@ -100,6 +100,7 @@ Para as células de sucesso, o teste prepara o recurso no estado em que a rota t
 | `POST /service-orders/:id/finish` | 401 | 403 | — | 403 | 200 | 200 |
 | `POST /service-orders/:id/approve` | 401 | 403 | 200 | 403 | 403 | 200 |
 | `POST /service-orders/:id/reject` | 401 | 403 | 200 | 403 | 403 | 200 |
+| `POST /quote-decisions` | 200 | — | — | — | — | — |
 | `GET /me/orders` | 401 | 200 | — | 403 | — | 403 |
 | `GET /me/orders/:id` | 401 | 404 | 200 | 403 | — | 403 |
 
