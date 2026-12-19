@@ -2,7 +2,7 @@
 
 Análise de segurança do repositório `18-SOAT/Tech.Challenge.API`: dependências, segredos no histórico do git, configuração do Dockerfile e imagens Docker. Este relatório é o entregável exigido pelo enunciado; a análise roda de novo a cada PR e toda semana pelo workflow [`security.yml`](../../.github/workflows/security.yml).
 
-- **Data da análise:** 2026-10-24
+- **Data da análise:** 2026-10-24 (reanálise em 2026-12-18 — ver [Reanálise](#reanálise-2026-12-18))
 - **Base analisada:** branch `ci/analise-vulnerabilidades` (sobre `feat/seguranca-http`, com todas as dependências da fase, inclusive o `@elysiajs/cors`)
 - **Resultado final:** **0 vulnerabilidades** nas dependências (produção e desenvolvimento), **0 segredos** no histórico, **0 problemas** de configuração no Dockerfile. As imagens Docker são analisadas pelo CI (ver [Imagens Docker](#4-imagens-docker)). A análise manual registrou **1 risco conhecido**, de regra de negócio, já tratado no issue [#46](https://github.com/18-SOAT/Tech.Challenge.API/issues/46) (ver [Riscos conhecidos](#6-riscos-conhecidos-análise-manual)).
 
@@ -39,6 +39,27 @@ bun.lock │ bun │ 0
 ```
 
 **Por que o risco já era baixo antes:** a imagem da API (`runtime`) instala só dependências de produção (`bun install --production`), sem o CLI do Prisma. O CLI existia na imagem `migrate`, um job de execução única que aplica as migrations e o seed numa rede interna do compose, sem receber entrada de usuário.
+
+### Reanálise (2026-12-18)
+
+A varredura recorrente do `security.yml` passou a acusar **5 novas vulnerabilidades (1 critical, 3 high, 1 moderate)** — advisories publicados depois da análise de outubro, todas em dependências **transitivas de desenvolvimento**, nenhuma em código que a API executa:
+
+| Pacote | Versão | Severidade | Advisory | Quem puxa | Presente em | Tratativa |
+|---|---|---|---|---|---|---|
+| `cross-spawn` | 7.0.6 | **critical**, **high** (2) | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh), [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f) (injeção de comando/argumento no Windows) | `prisma > @prisma/dev > foreground-child > cross-spawn` | CLI de dev, imagem `migrate` | **Corrigido:** `overrides` → 7.1.2 |
+| `effect` | 3.20.0 | **high** | [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw) (ReDoS no regex de `Schema.TemplateLiteral`) | `prisma > @prisma/config > effect` | CLI de dev, imagem `migrate` | **Corrigido:** `overrides` → 3.22.6 |
+| `semver` | 7.8.5 | moderate | [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) (ReDoS no parsing de range) | `@changesets/cli > @changesets/assemble-release-plan > semver` | ferramenta de release (dev) | **Corrigido:** `overrides` → 7.8.6 |
+
+**Por que `overrides` de novo:** mesma razão da análise de outubro — as versões vêm fixadas pela árvore do `prisma@7.10.0` e do `@changesets/cli`, então uma atualização normal não as alcança (`bun audit fix` reporta "blocked by a dependent's range"). O `overrides` força a versão corrigida, sempre **dentro do mesmo major** (`cross-spawn` 7.0.6 → 7.1.2, `effect` 3.20.0 → 3.22.6, `semver` 7.8.5 → 7.8.6), sem salto de major.
+
+**Validação dos overrides:** cada pacote aparece uma única vez na árvore (um só major), então forçar a versão não afeta nenhum outro consumidor. Conferido que as ferramentas que os usam continuam funcionando — `prisma validate` e `prisma generate` (usam `effect` e `cross-spawn`) e `changeset status` (usa `semver`) —, além de `typecheck` e dos 828 testes unitários/e2e. As três são devDependencies: não entram na imagem `runtime` (produção), só na `migrate` e nas ferramentas de release.
+
+**Resultado após as tratativas:**
+
+```text
+$ bun audit
+No vulnerabilities found (checked 227 packages)
+```
 
 ## 2. Segredos no histórico (`gitleaks`)
 
