@@ -1,5 +1,19 @@
 # tech-challenge-api
 
+## 2.6.0
+
+### Minor Changes
+
+- ca7cd58: Melhoria: a abertura da ordem (POST /orders) passa a aceitar peças/insumos (products), além dos serviços, gravados na mesma transação
+- 0304229: Melhoria: endpoint público POST /quote-decisions para o cliente aprovar ou recusar o orçamento pelo link do e-mail, sem JWT — a OS e a decisão vêm assinadas num token próprio (audiência separada, expiração curta, uso único por estado)
+- 153e1bd: Melhoria: o e-mail do orçamento agora traz links assinados de aprovar e recusar. Ao concluir o diagnóstico, cada decisão vira um token próprio embutido no link (`/quote-decisions?token=...`), permitindo que o cliente responda direto pelo e-mail, sem login (fecha #65, sobre a decisão externa do #64).
+- c1efe0a: Melhoria: prontidão para Kubernetes. O servidor passa a encerrar graciosamente no SIGTERM/SIGINT (para de aceitar conexões, drena as requisições em voo e fecha o Prisma antes de sair), evitando requisições cortadas e e-mails perdidos no rollout/scale-down. Adiciona o endpoint público `GET /health/live` (liveness, sem tocar no banco), separado do `GET /health` (readiness, que checa o banco) — para mapear nas probes do K8s (fecha #67).
+
+### Patch Changes
+
+- 6f3b36b: Ajuste: corrige 5 vulnerabilidades (1 critical, 3 high, 1 moderate) em dependências de desenvolvimento transitivas, forçando via `overrides` as versões corrigidas dentro do mesmo major (cross-spawn 7.1.2, effect 3.22.6, semver 7.8.6). Nenhuma afeta o código que a API executa em produção
+- edd1ca3: Ajuste: move os ports de token (`token-service.port`, `access-link-token.port`, `quote-decision-token.port`) de `shared/infrastructure/jwt/` para `shared/domain/ports/`, deixando as implementações `jose-*` na infraestrutura. Alinha com a convenção do projeto (ports vivem no domínio) e zera as importações de `application → infrastructure`. Sem mudança de comportamento (#78).
+
 ## 2.5.1
 
 ### Patch Changes
