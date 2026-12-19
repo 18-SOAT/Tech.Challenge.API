@@ -34,6 +34,17 @@ describe('GET /health (e2e)', () => {
     expect(body.data.database).toBe('down');
   });
 
+  it('GET /health/live responde 200 sem tocar no banco (liveness)', async () => {
+    database.up = false; // mesmo com o banco fora, o liveness continua 200
+
+    const response = await app.handle(jsonRequest('/health/live'));
+    const body = await readEnvelope(response);
+
+    expect(response.status).toBe(200);
+    expect(body.status).toBe(200);
+    expect(body.data.status).toBe('ok');
+  });
+
   it('rota inexistente responde 404 no envelope de erro', async () => {
     const response = await app.handle(jsonRequest('/nada'));
 
