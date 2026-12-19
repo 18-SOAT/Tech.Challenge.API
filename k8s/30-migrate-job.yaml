@@ -1,0 +1,33 @@
+# Migração como Job de execução única (a decisão registrada no #67): aplicar as
+# migrations versionadas é uma tarefa, não parte do processo da API — e a imagem da
+# API fica sem o CLI do Prisma. Rode este Job a cada deploy ANTES de subir/atualizar a
+# API. A imagem é o estágio `migrate` do Dockerfile (CMD: prisma:deploy && db:seed).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+  namespace: tech-challenge
+spec:
+  backoffLimit: 10
+  template:
+    metadata:
+      labels:
+        app: migrate
+    spec:
+      restartPolicy: OnFailure
+      # Espera o Postgres aceitar conexão antes de tentar migrar (evita falhas ruidosas
+      # enquanto o banco sobe).
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:17-alpine
+          command:
+            - sh
+            - -c
+            - "until pg_isready -h postgres -U postgres; do echo 'aguardando postgres...'; sleep 2; done"
+      containers:
+        - name: migrate
+          image: tech-challenge-migrate:local
+          imagePullPolicy: IfNotPresent # imagem carregada no kind, sem registry
+          envFrom:
+            - secretRef:
+                name: api-secret # DATABASE_URL

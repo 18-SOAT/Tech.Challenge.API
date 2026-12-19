@@ -1,0 +1,37 @@
+# ⚠️ DEV/LOCAL ONLY — SMTP de demonstração (captura os e-mails, não entrega a ninguém).
+# Em produção, SMTP_* apontam pra um provedor real e este arquivo não é aplicado.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mailpit
+  namespace: tech-challenge
+  labels:
+    app: mailpit
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mailpit
+  template:
+    metadata:
+      labels:
+        app: mailpit
+    spec:
+      containers:
+        - name: mailpit
+          image: axllent/mailpit:v1.27
+          ports:
+            - { containerPort: 1025 } # SMTP
+            - { containerPort: 8025 } # UI web
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mailpit
+  namespace: tech-challenge
+spec:
+  selector:
+    app: mailpit
+  ports:
+    - { name: smtp, port: 1025, targetPort: 1025 }
+    - { name: ui, port: 8025, targetPort: 8025 }

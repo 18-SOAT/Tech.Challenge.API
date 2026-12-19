@@ -1,0 +1,25 @@
+# Configuração NÃO sensível da API (o que não é segredo). Os valores sensíveis
+# (DATABASE_URL, JWT_SECRET) ficam no Secret (11-secret.yaml). A env.ts valida tudo
+# no boot: valor inválido derruba o pod em vez de virar padrão silencioso.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-config
+  namespace: tech-challenge
+data:
+  PORT: "3000"
+  JWT_EXPIRES_IN: "1h"
+  ACCESS_LINK_EXPIRES_IN: "15m"
+  # Base pública usada para montar os links dos e-mails. Com port-forward local,
+  # http://localhost:3000; em produção, a URL pública da API.
+  APP_URL: "http://localhost:3000"
+  # SMTP aponta pro Mailpit dev-only (21-mailpit.yaml). Sem SMTP_USER/PASS = sem login.
+  SMTP_HOST: "mailpit"
+  SMTP_PORT: "1025"
+  MAIL_FROM: "Oficina <nao-responda@oficina.local>"
+  # Vazio = nenhuma origem de navegador liberada (CORS).
+  CORS_ORIGINS: ""
+  RATE_LIMIT_MAX: "10"
+  RATE_LIMIT_WINDOW_SECONDS: "60"
+  # No cluster a API fica atrás do Service/ingress: confia no X-Forwarded-For.
+  TRUST_PROXY: "true"

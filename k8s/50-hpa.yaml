@@ -1,0 +1,29 @@
+# HorizontalPodAutoscaler: ajusta o número de réplicas da API conforme a carga.
+# Exige o metrics-server no cluster (no kind: `helm`/manifesto com --kubelet-insecure-tls
+# — ver k8s/README.md) e requests definidos no Deployment (40-deployment.yaml).
+# Escala por CPU E memória: o HPA usa a maior necessidade entre as métricas.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+  namespace: tech-challenge
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80

@@ -1,0 +1,6 @@
+# Namespace próprio: isola os recursos da aplicação e permite apagar tudo de uma vez
+# (`kubectl delete namespace tech-challenge`).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tech-challenge
