@@ -3,7 +3,7 @@ import {
   type AuthTokenPayload,
   pickAuthClaims,
   type TokenService,
-} from './token-service.port.js';
+} from '../../domain/ports/token-service.port.js';
 
 export interface JoseTokenServiceConfig {
   secret: string;

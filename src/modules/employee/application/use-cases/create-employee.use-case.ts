@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type { UseCase } from '../../../../shared/application/use-case.interface.js';
+import type { AccessLinkTokenService } from '../../../../shared/domain/ports/access-link-token.port.js';
 import { Email } from '../../../../shared/domain/value-objects/email.vo.js';
-import type { AccessLinkTokenService } from '../../../../shared/infrastructure/jwt/access-link-token.port.js';
 import type { AccessLinkMailer } from '../../../auth/domain/ports/access-link.mailer.js';
 import { User } from '../../../user/domain/entities/user.entity.js';
 import { UserType } from '../../../user/domain/enums/user-type.enum.js';

@@ -1,5 +1,5 @@
 import type { UseCase } from '../../../../shared/application/use-case.interface.js';
-import type { AuthTokenPayload } from '../../../../shared/infrastructure/jwt/token-service.port.js';
+import type { AuthTokenPayload } from '../../../../shared/domain/ports/token-service.port.js';
 import type { UserRepository } from '../../../user/domain/repositories/user.repository.js';
 import { AuthError } from '../../domain/errors/auth.error.js';
 import type { AuthClaimsResolver } from '../services/auth-claims.resolver.js';

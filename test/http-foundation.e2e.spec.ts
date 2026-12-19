@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { Elysia, t } from 'elysia';
 import { EmployeeRole } from '../src/modules/employee/domain/enums/employee-role.enum.js';
 import { UserType } from '../src/modules/user/domain/enums/user-type.enum.js';
-import type { AuthTokenPayload } from '../src/shared/infrastructure/jwt/token-service.port.js';
+import type { AuthTokenPayload } from '../src/shared/domain/ports/token-service.port.js';
 import {
   type AuthPlugin,
   authPlugin,

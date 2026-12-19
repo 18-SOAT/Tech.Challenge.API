@@ -5,7 +5,7 @@ import { UserType } from '../../../modules/user/domain/enums/user-type.enum.js';
 import type {
   AuthTokenPayload,
   TokenService,
-} from '../../infrastructure/jwt/token-service.port.js';
+} from '../../domain/ports/token-service.port.js';
 
 export type AuthOptions = true | { roles: EmployeeRole[] };
 

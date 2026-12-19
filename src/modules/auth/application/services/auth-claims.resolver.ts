@@ -1,4 +1,4 @@
-import type { AuthTokenPayload } from '../../../../shared/infrastructure/jwt/token-service.port.js';
+import type { AuthTokenPayload } from '../../../../shared/domain/ports/token-service.port.js';
 import type { CustomerRepository } from '../../../customer/domain/repositories/customer.repository.js';
 import type { EmployeeRepository } from '../../../employee/domain/repositories/employee.repository.js';
 import type { User } from '../../../user/domain/entities/user.entity.js';

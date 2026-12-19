@@ -1,16 +1,16 @@
 import type { PasswordHasher } from '../modules/user/domain/ports/password-hasher.port.js';
 import { BcryptPasswordHasher } from '../modules/user/infrastructure/hashing/bcrypt-password-hasher.js';
+import type { AccessLinkTokenService } from './domain/ports/access-link-token.port.js';
+import type { QuoteDecisionTokenService } from './domain/ports/quote-decision-token.port.js';
+import type { TokenService } from './domain/ports/token-service.port.js';
 import type { Env } from './infrastructure/config/env.js';
 import type { EmailSender } from './infrastructure/email/email-sender.port.js';
 import { NodemailerEmailService } from './infrastructure/email/nodemailer-email.service.js';
 import type { DatabaseHealthCheck } from './infrastructure/health/database-health.port.js';
 import { PrismaDatabaseHealthCheck } from './infrastructure/health/prisma-database-health.js';
-import type { AccessLinkTokenService } from './infrastructure/jwt/access-link-token.port.js';
 import { JoseAccessLinkTokenService } from './infrastructure/jwt/jose-access-link-token.service.js';
 import { JoseQuoteDecisionTokenService } from './infrastructure/jwt/jose-quote-decision-token.service.js';
 import { JoseTokenService } from './infrastructure/jwt/jose-token.service.js';
-import type { QuoteDecisionTokenService } from './infrastructure/jwt/quote-decision-token.port.js';
-import type { TokenService } from './infrastructure/jwt/token-service.port.js';
 import { createPrismaClient } from './infrastructure/prisma/client.js';
 
 // Composition root do que é transversal: uma instância de cada, repassada aos

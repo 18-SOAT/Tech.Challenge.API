@@ -1,5 +1,5 @@
 import type { UseCase } from '../../../../shared/application/use-case.interface.js';
-import type { QuoteDecisionTokenService } from '../../../../shared/infrastructure/jwt/quote-decision-token.port.js';
+import type { QuoteDecisionTokenService } from '../../../../shared/domain/ports/quote-decision-token.port.js';
 import { AuthError } from '../../../auth/domain/errors/auth.error.js';
 import type { ServiceOrder } from '../../domain/entities/service-order.entity.js';
 import { OrderError } from '../../domain/errors/order.error.js';

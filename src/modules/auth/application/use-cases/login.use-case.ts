@@ -1,9 +1,9 @@
 import type { UseCase } from '../../../../shared/application/use-case.interface.js';
-import { Email } from '../../../../shared/domain/value-objects/email.vo.js';
 import type {
   AuthTokenPayload,
   TokenService,
-} from '../../../../shared/infrastructure/jwt/token-service.port.js';
+} from '../../../../shared/domain/ports/token-service.port.js';
+import { Email } from '../../../../shared/domain/value-objects/email.vo.js';
 import type { PasswordHasher } from '../../../user/domain/ports/password-hasher.port.js';
 import type { UserRepository } from '../../../user/domain/repositories/user.repository.js';
 import { AuthError } from '../../domain/errors/auth.error.js';

@@ -1,9 +1,9 @@
 import type { UseCase } from '../../../../shared/application/use-case.interface.js';
-import { Email } from '../../../../shared/domain/value-objects/email.vo.js';
 import type {
   AccessLinkPayload,
   AccessLinkTokenService,
-} from '../../../../shared/infrastructure/jwt/access-link-token.port.js';
+} from '../../../../shared/domain/ports/access-link-token.port.js';
+import { Email } from '../../../../shared/domain/value-objects/email.vo.js';
 import type { CustomerRepository } from '../../../customer/domain/repositories/customer.repository.js';
 import { User } from '../../../user/domain/entities/user.entity.js';
 import { UserType } from '../../../user/domain/enums/user-type.enum.js';

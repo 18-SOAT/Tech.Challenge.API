@@ -1,5 +1,5 @@
 import { t } from 'elysia';
-import type { AuthTokenPayload } from '../../../../shared/infrastructure/jwt/token-service.port.js';
+import type { AuthTokenPayload } from '../../../../shared/domain/ports/token-service.port.js';
 import { EmployeeRole } from '../../../employee/domain/enums/employee-role.enum.js';
 import { UserType } from '../../../user/domain/enums/user-type.enum.js';
 
