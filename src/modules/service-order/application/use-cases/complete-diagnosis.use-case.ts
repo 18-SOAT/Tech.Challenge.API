@@ -1,5 +1,5 @@
 import type { UseCase } from '../../../../shared/application/use-case.interface.js';
-import type { QuoteDecisionTokenService } from '../../../../shared/infrastructure/jwt/quote-decision-token.port.js';
+import type { QuoteDecisionTokenService } from '../../../../shared/domain/ports/quote-decision-token.port.js';
 import type { CustomerRepository } from '../../../customer/domain/repositories/customer.repository.js';
 import type { ProductRepository } from '../../../inventory/domain/repositories/product.repository.js';
 import type { ServiceRepository } from '../../../inventory/domain/repositories/service.repository.js';

@@ -1,7 +1,7 @@
 import type {
   AccessLinkPayload,
   AccessLinkTokenService,
-} from '../../src/shared/infrastructure/jwt/access-link-token.port.js';
+} from '../../src/shared/domain/ports/access-link-token.port.js';
 
 // "Token" = payload em JSON base64, sem assinatura (mesma ideia do FakeTokenService).
 // `expired = true` simula o link vencido: verify passa a lançar.

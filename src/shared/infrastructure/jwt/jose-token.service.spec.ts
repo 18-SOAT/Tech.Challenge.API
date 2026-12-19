@@ -2,8 +2,8 @@ import { describe, expect, it } from 'bun:test';
 import { SignJWT } from 'jose';
 import { EmployeeRole } from '../../../modules/employee/domain/enums/employee-role.enum.js';
 import { UserType } from '../../../modules/user/domain/enums/user-type.enum.js';
+import type { AuthTokenPayload } from '../../domain/ports/token-service.port.js';
 import { JoseTokenService } from './jose-token.service.js';
-import type { AuthTokenPayload } from './token-service.port.js';
 
 // Usa o jose real pra validar o que de fato vai no token.
 describe('JoseTokenService', () => {

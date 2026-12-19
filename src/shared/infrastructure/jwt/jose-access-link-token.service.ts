@@ -2,7 +2,7 @@ import { jwtVerify, SignJWT } from 'jose';
 import type {
   AccessLinkPayload,
   AccessLinkTokenService,
-} from './access-link-token.port.js';
+} from '../../domain/ports/access-link-token.port.js';
 
 export interface JoseAccessLinkTokenServiceConfig {
   secret: string;

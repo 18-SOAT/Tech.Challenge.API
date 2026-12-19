@@ -1,5 +1,5 @@
 import type { UseCase } from '../../../../shared/application/use-case.interface.js';
-import type { AccessLinkTokenService } from '../../../../shared/infrastructure/jwt/access-link-token.port.js';
+import type { AccessLinkTokenService } from '../../../../shared/domain/ports/access-link-token.port.js';
 import type { Customer } from '../../../customer/domain/entities/customer.entity.js';
 import type { CustomerRepository } from '../../../customer/domain/repositories/customer.repository.js';
 import { Document } from '../../../customer/domain/value-objects/document.vo.js';

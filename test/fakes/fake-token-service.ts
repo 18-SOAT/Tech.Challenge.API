@@ -1,7 +1,7 @@
 import type {
   AuthTokenPayload,
   TokenService,
-} from '../../src/shared/infrastructure/jwt/token-service.port.js';
+} from '../../src/shared/domain/ports/token-service.port.js';
 
 // "Token" = payload em JSON base64, sem assinatura: o teste vê exatamente o que foi assinado.
 export class FakeTokenService implements TokenService {

@@ -2,7 +2,7 @@ import { jwtVerify, SignJWT } from 'jose';
 import type {
   QuoteDecisionPayload,
   QuoteDecisionTokenService,
-} from './quote-decision-token.port.js';
+} from '../../domain/ports/quote-decision-token.port.js';
 
 export interface JoseQuoteDecisionTokenServiceConfig {
   secret: string;

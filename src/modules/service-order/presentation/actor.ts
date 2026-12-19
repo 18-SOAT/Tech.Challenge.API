@@ -1,4 +1,4 @@
-import type { AuthTokenPayload } from '../../../shared/infrastructure/jwt/token-service.port.js';
+import type { AuthTokenPayload } from '../../../shared/domain/ports/token-service.port.js';
 import { AuthError } from '../../auth/domain/errors/auth.error.js';
 import { UserType } from '../../user/domain/enums/user-type.enum.js';
 import type { QuoteDecider } from '../domain/entities/order.entity.js';

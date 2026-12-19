@@ -1,7 +1,7 @@
 import type {
   QuoteDecisionPayload,
   QuoteDecisionTokenService,
-} from '../../src/shared/infrastructure/jwt/quote-decision-token.port.js';
+} from '../../src/shared/domain/ports/quote-decision-token.port.js';
 
 // "Token" = payload em JSON base64, sem assinatura (mesma ideia do FakeTokenService).
 // `expired = true` simula o link vencido: verify passa a lançar.

@@ -22,8 +22,8 @@ import {
 import type { ServiceOrderUseCases } from './modules/service-order/service-order.container.js';
 import { vehicleRoutes } from './modules/vehicle/presentation/index.js';
 import type { VehicleUseCases } from './modules/vehicle/vehicle.container.js';
+import type { TokenService } from './shared/domain/ports/token-service.port.js';
 import type { DatabaseHealthCheck } from './shared/infrastructure/health/database-health.port.js';
-import type { TokenService } from './shared/infrastructure/jwt/token-service.port.js';
 import { authPlugin } from './shared/presentation/auth/auth.plugin.js';
 import { healthHandler } from './shared/presentation/health/health.handler.js';
 import { errorHandler } from './shared/presentation/http/error-handler.plugin.js';
